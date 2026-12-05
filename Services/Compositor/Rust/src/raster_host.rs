@@ -303,6 +303,8 @@ pub struct FfiRasterHost {
     pub flush_surface_for_presentation: unsafe extern "C" fn(*const PaintingSurface),
     /// Waits until the GPU is done with every work submitted to it.
     pub finish_gpu_work: unsafe extern "C" fn(*mut c_void),
+    /// Ends the process so that the Browser relaunches the Compositor
+    pub exit_for_lost_gpu_context: unsafe extern "C" fn(),
     pub log_presented_frame: unsafe extern "C" fn(*mut c_void, u64, IntRect),
     /// Calls `compositor_core_presented_store_released` on a later turn.
     pub release_store_later: unsafe extern "C" fn(*mut c_void, u64, i32),
@@ -1260,5 +1262,11 @@ impl RasterHost {
     pub fn finish_gpu_work(&self) {
         // SAFETY: The host outlives this.
         unsafe { (self.0.finish_gpu_work)(self.host()) };
+    }
+
+    pub fn exit_for_lost_gpu_context(&self) -> ! {
+        // SAFETY: The host ends the process without returning
+        unsafe { (self.0.exit_for_lost_gpu_context)() };
+        unreachable!()
     }
 }

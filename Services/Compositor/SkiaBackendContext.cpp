@@ -117,7 +117,7 @@ static void flush_surface(SkiaBackendContext& backend_context, PaintingSurface& 
 }
 
 // A lost GPU context can't be recovered in place, so the Compositor exits and the Browser relaunches it.
-[[noreturn]] static void exit_for_lost_gpu_context()
+void exit_for_lost_gpu_context()
 {
     warnln("Compositor: The GPU context was lost, so the Compositor exits to be relaunched");
     _Exit(1);

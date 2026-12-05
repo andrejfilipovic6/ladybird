@@ -85,4 +85,6 @@ private:
     RefPtr<Core::Timer> m_idle_cleanup_timer;
 };
 
+[[noreturn]] void exit_for_lost_gpu_context();
+
 }

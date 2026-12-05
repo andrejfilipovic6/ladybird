@@ -21,6 +21,7 @@ use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::ffi::c_void;
 use std::rc::{Rc, Weak};
+use windows::Win32::Foundation::PRESENTATION_ERROR_LOST;
 use windows::Win32::Graphics::Direct3D11::{
     D3D11_BIND_RENDER_TARGET, D3D11_BIND_SHADER_RESOURCE, D3D11_RESOURCE_MISC_SHARED,
     D3D11_RESOURCE_MISC_SHARED_NTHANDLE, D3D11_SUBRESOURCE_DATA, D3D11_TEXTURE2D_DESC, D3D11_USAGE_DEFAULT,
@@ -78,6 +79,10 @@ impl Shared {
         // SAFETY: The device is live.
         if let Err(error) = unsafe { self.device.Commit() } {
             ak::warnln!("Compositor: Unable to commit the visuals of remote layers: {error}");
+            // As mentioned in exit_for_lost_gpu_context, this can't be recovered in place
+            if error.code() == PRESENTATION_ERROR_LOST {
+                self.raster.exit_for_lost_gpu_context();
+            }
         }
     }
 
