@@ -95,10 +95,7 @@ fn is_triplet_for_target(triplet: &str) -> bool {
 
 // The libcrypto of the vcpkg dependencies of a build directory for the target, such as Build/release.
 fn find_in_build_directories() -> Option<PathBuf> {
-    let workspace = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../..")
-        .canonicalize()
-        .ok()?;
+    let workspace = Path::new(env!("CARGO_MANIFEST_DIR")).ancestors().nth(3)?;
     let mut candidates = Vec::new();
     for build in fs::read_dir(workspace.join("Build")).ok()?.flatten() {
         let Ok(triplets) = fs::read_dir(build.path().join("vcpkg_installed")) else {
